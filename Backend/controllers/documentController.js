@@ -1,4 +1,16 @@
+import mongoose from 'mongoose';
 import Document from '../models/Document.js';
+
+const sendError = (res, error, message) => {
+  if (error instanceof mongoose.Error.ValidationError) {
+    return res.status(400).json({ message: error.message });
+  }
+  // Malformed document id
+  if (error instanceof mongoose.Error.CastError) {
+    return res.status(404).json({ message: 'Document not found' });
+  }
+  res.status(500).json({ message, error: error.message });
+};
 
 export const createDocument = async (req, res) => {
   try {
@@ -18,7 +30,7 @@ export const createDocument = async (req, res) => {
 
     res.status(201).json(document);
   } catch (error) {
-    res.status(500).json({ message: 'Failed to create document', error: error.message });
+    sendError(res, error, 'Failed to create document');
   }
 };
 
@@ -27,7 +39,7 @@ export const getDocuments = async (req, res) => {
     const documents = await Document.find({ user: req.user._id }).sort({ updatedAt: -1 });
     res.json(documents);
   } catch (error) {
-    res.status(500).json({ message: 'Failed to fetch documents', error: error.message });
+    sendError(res, error, 'Failed to fetch documents');
   }
 };
 
@@ -41,7 +53,7 @@ export const getDocumentById = async (req, res) => {
 
     res.json(document);
   } catch (error) {
-    res.status(500).json({ message: 'Failed to fetch document', error: error.message });
+    sendError(res, error, 'Failed to fetch document');
   }
 };
 
@@ -63,7 +75,7 @@ export const updateDocument = async (req, res) => {
     await document.save();
     res.json(document);
   } catch (error) {
-    res.status(500).json({ message: 'Failed to update document', error: error.message });
+    sendError(res, error, 'Failed to update document');
   }
 };
 
@@ -77,6 +89,6 @@ export const deleteDocument = async (req, res) => {
 
     res.json({ message: 'Document deleted successfully' });
   } catch (error) {
-    res.status(500).json({ message: 'Failed to delete document', error: error.message });
+    sendError(res, error, 'Failed to delete document');
   }
 };

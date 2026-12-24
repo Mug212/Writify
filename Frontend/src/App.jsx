@@ -25,7 +25,7 @@ export default function App() {
         />
 
         <Route
-          path="/editor"
+          path="/editor/:id?"
           element={
             <ProtectedRoute>
               <EditorPage />

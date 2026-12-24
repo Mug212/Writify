@@ -2,19 +2,29 @@ import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 
 const generateToken = (userId) => {
-  return jwt.sign({ id: userId }, process.env.JWT_SECRET || 'secret-key', {
+  return jwt.sign({ id: userId }, process.env.JWT_SECRET, {
     expiresIn: '7d',
   });
 };
 
+// Rejects non-strings so query operators like { "$ne": null } never reach MongoDB
+const isFilledString = (value) => typeof value === 'string' && value.trim() !== '';
+
+const normalizeEmail = (email) => email.trim().toLowerCase();
+
 export const registerUser = async (req, res) => {
   try {
-    const { name, email, password } = req.body;
+    const { name, password } = req.body;
 
-    if (!name || !email || !password) {
+    if (![name, req.body.email, password].every(isFilledString)) {
       return res.status(400).json({ message: 'Name, email, and password are required' });
     }
 
+    if (password.length < 6) {
+      return res.status(400).json({ message: 'Password must be at least 6 characters' });
+    }
+
+    const email = normalizeEmail(req.body.email);
     const existingUser = await User.findOne({ email });
     if (existingUser) {
       return res.status(400).json({ message: 'User already exists' });
@@ -32,19 +42,23 @@ export const registerUser = async (req, res) => {
       token: generateToken(user._id),
     });
   } catch (error) {
+    // Unique index violation: two sign-ups with the same email at once
+    if (error.code === 11000) {
+      return res.status(400).json({ message: 'User already exists' });
+    }
     res.status(500).json({ message: 'Registration failed', error: error.message });
   }
 };
 
 export const loginUser = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { password } = req.body;
 
-    if (!email || !password) {
+    if (![req.body.email, password].every(isFilledString)) {
       return res.status(400).json({ message: 'Email and password are required' });
     }
 
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email: normalizeEmail(req.body.email) });
     if (!user) {
       return res.status(401).json({ message: 'Invalid credentials' });
     }

@@ -1,18 +1,35 @@
 import OpenAI from 'openai';
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
+const PLACEHOLDER_KEY = 'your-openai-api-key';
+
+let openai;
+
+// Created on first use so the server can still run without an OpenAI key
+const getClient = () => {
+  const apiKey = process.env.OPENAI_API_KEY;
+  if (!apiKey || apiKey === PLACEHOLDER_KEY) {
+    return null;
+  }
+  openai ??= new OpenAI({ apiKey });
+  return openai;
+};
 
 export const generateWritingAssistantResponse = async (req, res) => {
   try {
     const { prompt, tone = 'professional', length = 'medium' } = req.body;
 
-    if (!prompt || !prompt.trim()) {
+    if (typeof prompt !== 'string' || !prompt.trim()) {
       return res.status(400).json({ message: 'Prompt is required' });
     }
 
-    const completion = await openai.chat.completions.create({
+    const client = getClient();
+    if (!client) {
+      return res.status(503).json({
+        message: 'AI is not configured. Set OPENAI_API_KEY in Backend/.env',
+      });
+    }
+
+    const completion = await client.chat.completions.create({
       model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
       messages: [
         {

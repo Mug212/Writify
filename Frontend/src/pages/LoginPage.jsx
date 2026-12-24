@@ -1,20 +1,32 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { api } from '../services/api';
 import { useAppStore } from '../store/appStore';
 
 export default function LoginPage() {
   const navigate = useNavigate();
   const { setAuth } = useAppStore();
   const [form, setForm] = useState({ email: '', password: '' });
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setAuth({ name: 'Demo User', email: form.email }, 'demo-token');
-    navigate('/dashboard');
+    setError('');
+    setLoading(true);
+    try {
+      const data = await api.request('/auth/login', 'POST', form);
+      setAuth(data.user, data.token);
+      navigate('/dashboard');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -43,8 +55,10 @@ export default function LoginPage() {
             required
           />
 
-          <button type="submit" className="w-full rounded-lg bg-brand-600 px-4 py-3 font-semibold text-white hover:bg-brand-500">
-            Sign in
+          {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
+
+          <button type="submit" disabled={loading} className="disabled:opacity-50 w-full rounded-lg bg-brand-600 px-4 py-3 font-semibold text-white hover:bg-brand-500">
+            {loading ? 'Signing in...' : 'Sign in'}
           </button>
         </form>
 

@@ -6,7 +6,7 @@ export const useAppStore = create(
     (set) => ({
       user: null,
       token: null,
-      setAuth: (userData, authToken = 'demo-token') =>
+      setAuth: (userData, authToken) =>
         set({
           user: userData,
           token: authToken,
