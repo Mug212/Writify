@@ -4,6 +4,7 @@ import LoginPage from './pages/LoginPage.jsx';
 import SignupPage from './pages/SignupPage.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
 import EditorPage from './pages/EditorPage.jsx';
+import SummarizePage from './pages/SummarizePage.tsx';
 import { useAppStore } from './store/appStore';
 
 export default function App() {
@@ -29,6 +30,15 @@ export default function App() {
           element={
             <ProtectedRoute>
               <EditorPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/summarize"
+          element={
+            <ProtectedRoute>
+              <SummarizePage />
             </ProtectedRoute>
           }
         />

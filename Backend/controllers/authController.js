@@ -1,11 +1,19 @@
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
+import { releaseStaleCredits } from '../services/credits.js';
 
 const generateToken = (userId) => {
   return jwt.sign({ id: userId }, process.env.JWT_SECRET, {
     expiresIn: '7d',
   });
 };
+
+const serializeUser = (user) => ({
+  id: user._id,
+  name: user.name,
+  email: user.email,
+  credits: user.credits,
+});
 
 // Rejects non-strings so query operators like { "$ne": null } never reach MongoDB
 const isFilledString = (value) => typeof value === 'string' && value.trim() !== '';
@@ -34,11 +42,7 @@ export const registerUser = async (req, res) => {
 
     res.status(201).json({
       message: 'User registered successfully',
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-      },
+      user: serializeUser(user),
       token: generateToken(user._id),
     });
   } catch (error) {
@@ -70,14 +74,20 @@ export const loginUser = async (req, res) => {
 
     res.json({
       message: 'Login successful',
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-      },
+      user: serializeUser(user),
       token: generateToken(user._id),
     });
   } catch (error) {
     res.status(500).json({ message: 'Login failed', error: error.message });
+  }
+};
+
+export const getCurrentUser = async (req, res) => {
+  try {
+    await releaseStaleCredits(req.user._id);
+    const user = await User.findById(req.user._id);
+    res.json({ user: serializeUser(user) });
+  } catch (error) {
+    res.status(500).json({ message: 'Failed to load your account', error: error.message });
   }
 };

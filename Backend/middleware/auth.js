@@ -5,20 +5,20 @@ export const protect = async (req, res, next) => {
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return res.status(401).json({ message: 'Not authorized. Missing token.' });
+    return res.status(401).json({ code: 'UNAUTHENTICATED', message: 'Not authorized. Missing token.' });
   }
 
   let decoded;
   try {
     decoded = jwt.verify(authHeader.split(' ')[1], process.env.JWT_SECRET);
   } catch (error) {
-    return res.status(401).json({ message: 'Not authorized. Invalid token.' });
+    return res.status(401).json({ code: 'UNAUTHENTICATED', message: 'Not authorized. Invalid token.' });
   }
 
   try {
     const user = await User.findById(decoded.id).select('-password');
     if (!user) {
-      return res.status(401).json({ message: 'User not found' });
+      return res.status(401).json({ code: 'UNAUTHENTICATED', message: 'User not found' });
     }
 
     req.user = user;

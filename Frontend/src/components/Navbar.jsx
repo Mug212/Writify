@@ -11,8 +11,9 @@ export default function Navbar() {
       <div className="flex items-center gap-4 text-sm text-slate-300">
         <Link to="/dashboard">Dashboard</Link>
         <Link to="/editor">Editor</Link>
+        <Link to="/summarize">Summarize</Link>
         {user ? (
-          <button onClick={logout} className="rounded bg-red-500 px-3 py-2 text-white">
+          <button onClick={() => logout()} className="rounded bg-red-500 px-3 py-2 text-white">
             Logout
           </button>
         ) : (

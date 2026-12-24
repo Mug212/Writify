@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar.jsx';
-import { api } from '../services/api';
+import { api, getAccount } from '../services/api';
 import { useAppStore } from '../store/appStore';
 
 export default function DashboardPage() {
   const token = useAppStore((state) => state.token);
   const [documents, setDocuments] = useState(null);
+  const [credits, setCredits] = useState(null);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -14,6 +15,9 @@ export default function DashboardPage() {
     api
       .request('/documents', 'GET', null, token)
       .then((data) => active && setDocuments(data))
+      .catch((err) => active && setError(err.message));
+    getAccount(token)
+      .then(({ user }) => active && setCredits(user.credits))
       .catch((err) => active && setError(err.message));
     return () => {
       active = false;
@@ -38,8 +42,8 @@ export default function DashboardPage() {
             <p className="mt-2 text-3xl font-bold">{drafts?.length ?? '–'}</p>
           </div>
           <div className="rounded-xl border border-slate-800 bg-slate-900 p-5">
-            <p className="text-slate-400">AI Assist</p>
-            <p className="mt-2 text-3xl font-bold">On</p>
+            <p className="text-slate-400">Credits</p>
+            <p className="mt-2 text-3xl font-bold">{credits ?? '–'}</p>
           </div>
         </div>
 

@@ -5,7 +5,7 @@ import { useAppStore } from '../store/appStore';
 
 export default function LoginPage() {
   const navigate = useNavigate();
-  const { setAuth } = useAppStore();
+  const { setAuth, notice } = useAppStore();
   const [form, setForm] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -55,6 +55,7 @@ export default function LoginPage() {
             required
           />
 
+          {notice && !error && <p role="status" className="text-sm text-amber-300">{notice}</p>}
           {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
 
           <button type="submit" disabled={loading} className="disabled:opacity-50 w-full rounded-lg bg-brand-600 px-4 py-3 font-semibold text-white hover:bg-brand-500">

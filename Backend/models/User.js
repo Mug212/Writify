@@ -1,6 +1,8 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 
+export const STARTING_CREDITS = 10;
+
 const userSchema = new mongoose.Schema(
   {
     name: {
@@ -19,6 +21,17 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: true,
       minlength: 6,
+    },
+    // Change these two only through services/credits.js
+    credits: {
+      type: Number,
+      default: STARTING_CREDITS,
+      min: 0,
+    },
+    // Credits held by AI requests that have not finished yet
+    reservations: {
+      type: [{ createdAt: { type: Date, required: true } }],
+      default: [],
     },
   },
   {
