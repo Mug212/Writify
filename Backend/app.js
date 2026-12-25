@@ -1,3 +1,6 @@
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import express from 'express';
 import cors from 'cors';
 
@@ -18,6 +21,14 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/documents', documentRoutes);
 app.use('/api/ai', aiRoutes);
+
+// In production (for example on Render) the built React app is served from here too,
+// so the site and the API share one URL. Locally the Vite dev server serves it instead.
+const frontendDist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../Frontend/dist');
+if (fs.existsSync(frontendDist)) {
+  app.use(express.static(frontendDist));
+  app.get(/^(?!\/api(\/|$)).*/, (req, res) => res.sendFile(path.join(frontendDist, 'index.html')));
+}
 
 app.use((req, res) => {
   res.status(404).json({ message: 'Route not found' });

@@ -1,0 +1,28 @@
+# One-click deploy on Render's free plan: Render dashboard > New > Blueprint > pick this repo.
+# One web service builds the React app and serves it from the Express API, so there is one URL.
+# Render asks for MONGODB_URI (free MongoDB Atlas cluster) and OPENAI_API_KEY.
+# Without an OpenAI key the site still works, but Summarize and Generate say AI is not configured.
+services:
+  - type: web
+    name: writify
+    runtime: node
+    plan: free
+    rootDir: Backend
+    buildCommand: npm ci && cd ../Frontend && npm ci && VITE_API_URL=/api npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    buildFilter:
+      paths:
+        - Backend/**
+        - Frontend/**
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: MONGODB_URI
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        value: gpt-4o-mini
+      - key: JWT_SECRET
+        generateValue: true
